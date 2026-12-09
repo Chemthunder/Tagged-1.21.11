@@ -3,9 +3,10 @@
   "package": "org.apostasy.tagged.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "LivingEntityMixin",
-    "MobMixin",
-    "PlayerMixin"
+    "MessageMixin",
+    "MsgCommandMixin",
+    "PlayerMixin",
+    "ServerPlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

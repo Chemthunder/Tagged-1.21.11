@@ -6,17 +6,22 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
+import org.apostasy.tagged.core.Tagged;
 import org.apostasy.tagged.core.index.TaggedAttachmentTypes;
 import org.apostasy.tagged.core.util.Tag;
 import org.apostasy.tagged.core.util.Tags;
 
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.commands.Commands.argument;
@@ -38,9 +43,6 @@ public class TagCommand {
                 .then(literal("get")
                         .executes(TagCommand::executeTagQuery)
                 )
-                .then(literal("mute")
-                        .executes(TagCommand::executeMute)
-                )
         );
     }
 
@@ -50,28 +52,29 @@ public class TagCommand {
 
         if (serverPlayer != null) {
             Tag postTag = null;
-
             for (String tagKey : Tags.TAGS.keySet()) {
                 if (tagKey.equals(key)) {
                     postTag = Tags.TAGS.get(tagKey);
                 }
             }
-
             if (postTag != null) {
-                Tag preTag = serverPlayer.getAttached(TaggedAttachmentTypes.TAG);
-                
-                if (preTag != null) {
-                    if (preTag == Tags.OPEN_TO_PVP && postTag != Tags.OPEN_TO_PVP) {
-                        serverPlayer.setAttached(TaggedAttachmentTypes.FIGHT_BUFFER, (2 * 20));
+                if (postTag == Tags.NO_PVP) {
+                    if (serverPlayer.hasAttached(TaggedAttachmentTypes.COMBAT)) {
+                        int cooldown = serverPlayer.getAttached(TaggedAttachmentTypes.COMBAT).timer();
+                        if (cooldown > 0) {
+                            context.getSource().sendFailure(Component.literal("You are still on PvP cooldown for " + cooldown / 20 + " seconds"));
+                            return 0;
+                        }
                     }
                 }
-                
                 serverPlayer.setAttached(TaggedAttachmentTypes.TAG, postTag);
 
                 context.getSource().sendSuccess(
                         () -> Component.literal("Set tag to ").append(key),
                         false
                 );
+
+                context.getSource().getServer().getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME, serverPlayer));
             }
         }
         return Command.SINGLE_SUCCESS;
@@ -81,22 +84,14 @@ public class TagCommand {
         Player player = context.getSource().getPlayer();
 
         if (player != null) {
-            context.getSource().sendSystemMessage(Component.literal(player.getAttachedOrCreate(TaggedAttachmentTypes.TAG).character()));
-        }
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private static int executeMute(CommandContext<CommandSourceStack> context) {
-        Player player = context.getSource().getPlayer();
-
-        if (player != null) {
-            if (player.hasAttached(TaggedAttachmentTypes.SHOW_MESSAGES)) {
-                player.removeAttached(TaggedAttachmentTypes.SHOW_MESSAGES);
-                player.displayClientMessage(Component.literal("Unmuted tagged messages"), true);
-            } else {
-                player.setAttached(TaggedAttachmentTypes.SHOW_MESSAGES, Unit.INSTANCE);
-                player.displayClientMessage(Component.literal("Muted tagged messages"), true);
+            String c = player.getAttachedOrCreate(TaggedAttachmentTypes.TAG).character();
+            String status = "";
+            for (Map.Entry<String, Tag> tagKey : Tags.TAGS.entrySet()) {
+                if (tagKey.getValue().character().equals(c)) {
+                    status = tagKey.getKey();
+                }
             }
+            context.getSource().sendSystemMessage(Component.literal(c).withStyle(style -> style.withFont(new FontDescription.Resource(Tagged.TAGS_FONT))).append(Component.literal(" " + status).withStyle(style -> style.withFont(FontDescription.DEFAULT))));
         }
         return Command.SINGLE_SUCCESS;
     }

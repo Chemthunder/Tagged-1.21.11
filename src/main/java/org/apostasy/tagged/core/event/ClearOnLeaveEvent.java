@@ -10,5 +10,6 @@ import org.apostasy.tagged.core.index.TaggedAttachmentTypes;
 public class ClearOnLeaveEvent implements ServerPlayerEvents.Leave {
     public void onLeave(ServerPlayer player) {
         player.removeAttached(TaggedAttachmentTypes.TAG);
+        player.removeAttached(TaggedAttachmentTypes.COMBAT);
     }
 }

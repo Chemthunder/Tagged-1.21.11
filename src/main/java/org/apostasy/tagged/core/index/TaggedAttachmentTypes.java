@@ -1,12 +1,10 @@
 package org.apostasy.tagged.core.index;
 
-import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.util.Unit;
 import org.apostasy.tagged.core.Tagged;
+import org.apostasy.tagged.core.util.Combat;
 import org.apostasy.tagged.core.util.Tag;
 import org.apostasy.tagged.core.util.Tags;
 
@@ -20,21 +18,16 @@ public interface TaggedAttachmentTypes {
             builder -> builder
                     .persistent(Tag.CODEC)
                     .syncWith(Tag.STREAM_CODEC, AttachmentSyncPredicate.all())
-                    .initializer(() -> Tags.IDLE)
+                    .initializer(() -> Tags.DEFAULT)
                     .copyOnDeath()
     );
 
-    AttachmentType<Integer> FIGHT_BUFFER = register("fight_buffer",
+    AttachmentType<Combat> COMBAT = register("combat",
             builder -> builder
-                    .persistent(Codec.INT)
-                    .syncWith(ByteBufCodecs.INT, AttachmentSyncPredicate.all())
-                    .initializer(() -> 0)
-    );
-
-    AttachmentType<Unit> SHOW_MESSAGES = register("show_messages",
-            builder -> builder
-                    .persistent(Unit.CODEC)
-                    .syncWith(Unit.STREAM_CODEC, AttachmentSyncPredicate.all())
+                    .persistent(Combat.CODEC)
+                    .syncWith(Combat.STREAM_CODEC, AttachmentSyncPredicate.all())
+                    .initializer(() -> new Combat(null, 0))
+                    .copyOnDeath()
     );
 
     static void init() {}

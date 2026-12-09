@@ -9,11 +9,9 @@ import java.util.Map;
 public interface Tags {
     Map<String, Tag> TAGS = new HashMap<>();
 
-    Tag OPEN_TO_PVP = create("open_to_pvp", "A");
     Tag NO_PVP = create("no_pvp", "B");
-    Tag AFK = create("afk", "C");
     Tag IN_LORE = create("in_lore", "D");
-    Tag IDLE = create("idle", "E");
+    Tag DEFAULT = create("default", "E");
 
     private static Tag create(String name, String character) {
         Tag tag = new Tag(character);
