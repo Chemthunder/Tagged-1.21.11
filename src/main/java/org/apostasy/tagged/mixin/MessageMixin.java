@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(PlayerList.class)
 public class MessageMixin {
+    // holy shit this is genuinely the worst code i've wrote in my life
+    // gl trying to read this
     @WrapOperation(method = "broadcastChatMessage(Lnet/minecraft/network/chat/PlayerChatMessage;Ljava/util/function/Predicate;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/network/chat/ChatType$Bound;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendChatMessage(Lnet/minecraft/network/chat/OutgoingChatMessage;ZLnet/minecraft/network/chat/ChatType$Bound;)V"))
     private void tagged$inLoreMessage(ServerPlayer instance, OutgoingChatMessage outgoingChatMessage, boolean bl, ChatType.Bound bound, Operation<Void> original) {
         PlayerList self = (PlayerList) (Object) this;
