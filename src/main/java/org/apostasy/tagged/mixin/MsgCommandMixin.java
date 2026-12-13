@@ -10,6 +10,8 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.commands.MsgCommand;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.Permissions;
 import org.apostasy.tagged.core.Tagged;
 import org.apostasy.tagged.core.util.TagUtil;
 import org.apostasy.tagged.core.util.Tags;
@@ -28,14 +30,11 @@ public class MsgCommandMixin {
                 if (commandSourceStack.isPlayer()) {
                     ServerPlayer self = commandSourceStack.getPlayer();
                     if (self != null) {
-                        if (!TagUtil.getAttachedTag(self, Tags.IN_LORE)) {
+                        if (!TagUtil.getAttachedTag(self, Tags.IN_LORE) && !self.permissions().hasPermission(Permissions.COMMANDS_ADMIN)) {
                             commandSourceStack.sendSystemMessage(Component.literal(serverPlayer.getDisplayName().getString()).withStyle(style -> style.withFont(new FontDescription.Resource(Tagged.TAGS_FONT))).append(Component.literal(" is currently in Lore Mode").withStyle(style -> style.withColor(ChatFormatting.RED).withFont(FontDescription.DEFAULT))));
                             collection.remove(serverPlayer);
                         }
                     }
-                } else {
-                    commandSourceStack.sendSystemMessage(Component.literal(serverPlayer.getDisplayName().getString()).withStyle(style -> style.withFont(new FontDescription.Resource(Tagged.TAGS_FONT))).append(Component.literal(" is currently in Lore Mode").withStyle(style -> style.withColor(ChatFormatting.RED).withFont(FontDescription.DEFAULT))));
-                    collection.remove(serverPlayer);
                 }
             }
         }
