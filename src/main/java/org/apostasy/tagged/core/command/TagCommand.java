@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import org.apostasy.tagged.core.Tagged;
 import org.apostasy.tagged.core.index.TaggedAttachmentTypes;
 import org.apostasy.tagged.core.util.Tag;
+import org.apostasy.tagged.core.util.TagUtil;
 import org.apostasy.tagged.core.util.Tags;
 
 import java.util.Map;
@@ -65,6 +66,10 @@ public class TagCommand {
                             context.getSource().sendFailure(Component.literal("You are still on PvP cooldown for " + cooldown / 20 + " seconds"));
                             return 0;
                         }
+                    }
+                    if (TagUtil.hasDivineArm(serverPlayer)) {
+                        context.getSource().sendFailure(Component.literal("Divine Arm users cannot go in No PvP mode"));
+                        return 0;
                     }
                 }
                 serverPlayer.setAttached(TaggedAttachmentTypes.TAG, postTag);

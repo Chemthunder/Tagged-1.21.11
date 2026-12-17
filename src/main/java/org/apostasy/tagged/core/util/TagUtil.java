@@ -1,6 +1,9 @@
 package org.apostasy.tagged.core.util;
 
+import net.medecoole.backslot.registry.BackslotItemComponent;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.apostasy.tagged.core.Tagged;
 import org.apostasy.tagged.core.index.TaggedAttachmentTypes;
 
 public abstract class TagUtil {
@@ -42,5 +45,19 @@ public abstract class TagUtil {
                 player.setAttached(TaggedAttachmentTypes.COMBAT, newCombat);
             }
         }
+    }
+
+    // scuffed but better than adding the mod as ANOTHER dependency
+    public static boolean hasDivineArm(Player player) {
+        for (ItemStack stack : player.getInventory()) {
+            if (stack.getItem().toString().contains("divine_arms")) {
+                return true;
+            }
+        }
+
+        if (BackslotItemComponent.get(player).getStack().getItem().toString().contains("divine_arms")) {
+            return true;
+        }
+        return false;
     }
 }
